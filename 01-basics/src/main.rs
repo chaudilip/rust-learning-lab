@@ -1,0 +1,15 @@
+mod borrow_rules;
+mod collections;
+mod enums;
+mod methods;
+mod results;
+mod structs;
+mod warmup;
+
+fn main() {
+    println!("Hello, world!");
+    // borrow_rules::return_string_();
+    let result = structs::building_structs();
+    println!("{:?}", result);
+    methods::get_reactangle_area();
+}
