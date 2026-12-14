@@ -14,15 +14,15 @@ use std::collections::HashMap;
 // Vec<T>: a growable list. `&[T]` (a slice) is a borrowed view of one,
 // the same way `&str` is a borrowed view of a String.
 fn vec_basics() -> Vec<i32> {
-    let mut numbers = Vec::new();   // empty, type decided by what you push
+    let mut numbers = Vec::new(); // empty, type decided by what you push
     numbers.push(10);
     numbers.push(20);
     numbers.push(30);
 
-    let _also = vec![1, 2, 3];      // the vec! macro builds one in place
+    let _also = vec![1, 2, 3]; // the vec! macro builds one in place
 
-    let _first = numbers[0];        // indexing: PANICS if out of range
-    let _maybe = numbers.get(99);   // .get returns Option<&i32>: None here
+    let _first = numbers[0]; // indexing: PANICS if out of range
+    let _maybe = numbers.get(99); // .get returns Option<&i32>: None here
 
     numbers
 }
@@ -37,7 +37,7 @@ fn loops(mut scores: Vec<u32>) -> u32 {
 
     // 2. `&mut scores`: change each item in place (item is &mut u32)
     for score in &mut scores {
-        *score += 1;                // `*` reaches through the reference
+        *score += 1; // `*` reaches through the reference
     }
 
     // 3. `scores` with no &: takes ownership, the Vec is used up afterwards
@@ -66,8 +66,8 @@ fn map_basics() -> HashMap<String, u32> {
     stock.insert(String::from("pear"), 5);
 
     // .get returns Option<&V>, because the key may not exist.
-    let _apples = stock.get("apple");       // Some(&3)
-    let _plums = stock.get("plum");         // None
+    let _apples = stock.get("apple"); // Some(&3)
+    let _plums = stock.get("plum"); // None
 
     stock
 }
@@ -98,32 +98,61 @@ struct Pod {
 //    Hint: `pod.name` is a String owned by the pod. You only have `&Pod`,
 //    so you can't move it out. `.clone()` makes a copy you own.
 fn names(pods: &[Pod]) -> Vec<String> {
-    todo!()
+    let mut pod_names = Vec::new();
+    for pod in pods {
+        pod_names.push(pod.name.clone())
+    }
+    pod_names
 }
 
 // 2. Add up the restarts of every pod.
 fn total_restarts(pods: &[Pod]) -> u32 {
-    todo!()
+    let mut total: u32 = 0;
+    for pod in pods {
+        total += pod.restarts;
+    }
+    total
 }
 
 // 3. Return a reference to the pod with the most restarts, or None if the
 //    list is empty. If two pods tie, return the one that comes first.
 //    Hint: keep a variable of type Option<&Pod> that starts as None.
 fn most_restarted(pods: &[Pod]) -> Option<&Pod> {
-    todo!()
+    let mut best: Option<&Pod> = None;
+    for pod in pods {
+        match best {
+            None => best = Some(pod),
+            Some(current) => {
+                if pod.restarts > current.restarts {
+                    best = Some(pod)
+                }
+            }
+        }
+    }
+    best
 }
 
 // 4. Find the pod called `name` and add 1 to its restarts.
 //    Return true if it was found, false if not.
 //    Hint: this needs the `&mut` kind of loop.
 fn record_restart(pods: &mut Vec<Pod>, name: &str) -> bool {
-    todo!()
+    for pod in pods {
+        if pod.name == name {
+            pod.restarts += 1;
+            return true;
+        }
+    }
+    false
 }
 
 // 5. Count how many pods are in each namespace.
 //    Hint: the `entry` API from the worked example.
 fn count_by_namespace(pods: &[Pod]) -> HashMap<String, u32> {
-    todo!()
+    let mut pods_hash = HashMap::new();
+    for pod in pods {
+        *pods_hash.entry(pod.namespace.clone()).or_insert(0) += 1;
+    }
+    pods_hash
 }
 
 // 6. Turn labels into a Kubernetes selector string, sorted by key:
@@ -134,7 +163,12 @@ fn count_by_namespace(pods: &[Pod]) -> HashMap<String, u32> {
 //           Build a Vec<String> of "key=value" parts, call `.sort()` on it,
 //           then `.join(",")` turns it into one String.
 fn selector(labels: &HashMap<String, String>) -> String {
-    todo!()
+    let mut pairs: Vec<String> = Vec::new();
+    for (key, value) in labels {
+        pairs.push(format!("{}={}", key, value))
+    }
+    pairs.sort();
+    pairs.join(",")
 }
 
 #[cfg(test)]
@@ -162,7 +196,10 @@ mod tests {
     fn t0_worked_example() {
         assert_eq!(vec_basics(), vec![10, 20, 30]);
         assert_eq!(loops(vec![1, 2]), 3 + 5);
-        assert_eq!(long_words(&["a", "pods", "of", "rust"]), vec!["pods", "rust"]);
+        assert_eq!(
+            long_words(&["a", "pods", "of", "rust"]),
+            vec!["pods", "rust"]
+        );
         assert_eq!(map_basics().get("pear"), Some(&5));
         assert_eq!(count_letters("hello").get(&'l'), Some(&2));
     }

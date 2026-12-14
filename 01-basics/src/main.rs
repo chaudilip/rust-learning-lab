@@ -4,6 +4,7 @@ mod enums;
 mod methods;
 mod results;
 mod structs;
+mod traits;
 mod warmup;
 
 fn main() {

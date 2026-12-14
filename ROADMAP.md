@@ -2,7 +2,7 @@
 
 Goal: get from Rust basics to writing Kubernetes tools and controllers with kube-rs and Tokio.
 
-Last updated: 2026-12-10
+Last updated: 2026-12-14
 
 ## How we work
 
@@ -31,11 +31,11 @@ Commands name the package: `cargo test -p basics warmup`, `cargo run -p basics`.
 
 ## Current position
 
-**Next step: collections in `01-basics/src/collections.rs`** (`cargo test -p basics collections`).
+**Next step: traits in `01-basics/src/traits.rs`** (`cargo test -p basics traits`).
 
-After that: traits.
+After that: generics.
 
-Enums, `match`, and `Option` finished 2026-12-09. `Result` and `?` finished 2026-12-10.
+Enums, `match`, and `Option` finished 2026-12-09. `Result` and `?` finished 2026-12-10. Collections finished 2026-12-14.
 
 Warm-up finished 2026-12-09: ownership and borrowing are solid, no extra review needed.
 
@@ -47,8 +47,8 @@ Warm-up finished 2026-12-09: ownership and borrowing are solid, no extra review 
 - [x] Warm-up review (`warmup.rs`)
 - [x] Enums, `match`, and `Option` (`enums.rs`)
 - [x] `Result` and the `?` operator (`results.rs`)
-- [ ] Collections: `Vec`, `String`, `HashMap` (`collections.rs`), exercise set, in progress
-- [ ] Traits
+- [x] Collections: `Vec`, `String`, `HashMap` (`collections.rs`)
+- [ ] Traits (`traits.rs`), exercise set, in progress
 - [ ] Generics
 - [ ] Lifetimes
 - [ ] Closures and iterators
