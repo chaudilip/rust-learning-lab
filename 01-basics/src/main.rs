@@ -1,6 +1,9 @@
 mod borrow_rules;
 mod collections;
 mod enums;
+mod generics;
+mod iterators;
+mod lifetimes;
 mod methods;
 mod results;
 mod structs;

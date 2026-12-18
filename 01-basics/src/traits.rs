@@ -88,7 +88,7 @@ trait Resource {
     // 3. Default method: return "kind/name", for example "Service/web".
     //    Use the two methods above through `self`.
     fn id(&self) -> String {
-        todo!()
+        format!("{}/{}", self.kind(), self.name())
     }
 }
 
@@ -110,28 +110,28 @@ struct Service {
 //    automatically.
 impl Resource for Service {
     fn kind(&self) -> &str {
-        todo!()
+        "Service"
     }
 
     fn name(&self) -> &str {
-        todo!()
+        &self.name
     }
 }
 
 // 2. Implement Resource for Pod. Its kind is "Pod".
 impl Resource for Pod {
     fn kind(&self) -> &str {
-        todo!()
+        "Pod"
     }
 
     fn name(&self) -> &str {
-        todo!()
+        &self.name
     }
 
     // 4. Override the default `id`: pods live in a namespace, so a pod's id
     //    is "Pod/namespace/name", for example "Pod/shop/web-1".
     fn id(&self) -> String {
-        todo!()
+        format!("{}/{}/{}", self.kind(), &self.namespace, &self.name)
     }
 }
 
@@ -140,7 +140,11 @@ impl Resource for Pod {
 //    Copy the shape of the Display impl in the worked example.
 impl fmt::Display for Pod {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        todo!()
+        write!(
+            f,
+            "{} in {} ({} restarts)",
+            self.name, self.namespace, self.restarts
+        )
     }
 }
 
@@ -151,7 +155,10 @@ impl fmt::Display for Pod {
 //    `self`, like `Counter::new` in the warm-up. `Self` means "Service".
 impl Default for Service {
     fn default() -> Self {
-        todo!()
+        Service {
+            name: String::from("unnamed"),
+            port: 80,
+        }
     }
 }
 
@@ -160,7 +167,7 @@ impl Default for Service {
 //      a Service called "db" -> "Service: db"
 //    Look at `welcome` in the worked example for the parameter type.
 fn label(resource: &impl Resource) -> String {
-    todo!()
+    format!("{}: {}", resource.kind(), resource.name())
 }
 
 #[cfg(test)]

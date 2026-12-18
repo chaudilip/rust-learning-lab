@@ -2,7 +2,7 @@
 
 Goal: get from Rust basics to writing Kubernetes tools and controllers with kube-rs and Tokio.
 
-Last updated: 2026-12-14
+Last updated: 2026-12-18
 
 ## How we work
 
@@ -31,11 +31,11 @@ Commands name the package: `cargo test -p basics warmup`, `cargo run -p basics`.
 
 ## Current position
 
-**Next step: traits in `01-basics/src/traits.rs`** (`cargo test -p basics traits`).
+**Next step: closures and iterators in `01-basics/src/iterators.rs`** (`cargo test -p basics iterators`).
 
-After that: generics.
+After that: the stage 1 mini-project (a small CLI tool, still to be chosen), then stage 2.
 
-Enums, `match`, and `Option` finished 2026-12-09. `Result` and `?` finished 2026-12-10. Collections finished 2026-12-14.
+Enums, `match`, and `Option` finished 2026-12-09. `Result` and `?` finished 2026-12-10. Collections finished 2026-12-14. Traits and generics finished 2026-12-17. Lifetimes finished 2026-12-18.
 
 Warm-up finished 2026-12-09: ownership and borrowing are solid, no extra review needed.
 
@@ -48,10 +48,10 @@ Warm-up finished 2026-12-09: ownership and borrowing are solid, no extra review 
 - [x] Enums, `match`, and `Option` (`enums.rs`)
 - [x] `Result` and the `?` operator (`results.rs`)
 - [x] Collections: `Vec`, `String`, `HashMap` (`collections.rs`)
-- [ ] Traits (`traits.rs`), exercise set, in progress
-- [ ] Generics
-- [ ] Lifetimes
-- [ ] Closures and iterators
+- [x] Traits (`traits.rs`)
+- [x] Generics (`generics.rs`)
+- [x] Lifetimes (`lifetimes.rs`)
+- [ ] Closures and iterators (`iterators.rs`), exercise set, in progress
 - [ ] Mini-project: small CLI tool (to be chosen)
 
 ## Stage 2: Ecosystem (`02-ecosystem/`)
