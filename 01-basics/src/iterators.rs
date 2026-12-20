@@ -113,46 +113,52 @@ struct Pod {
 // 1. Call `f` on `x`, then call `f` again on the result.
 //      apply_twice(|n| n + 3, 10) -> 16
 fn apply_twice(f: impl Fn(i32) -> i32, x: i32) -> i32 {
-    todo!()
+    f(f(x))
 }
 
 // 2. Return a closure that answers: "has this pod restarted MORE than
 //    `limit` times?" Look at `at_least` in the worked example.
 fn restarted_more_than(limit: u32) -> impl Fn(&Pod) -> bool {
     // Replace this whole closure. It is only here so the file compiles.
-    |_pod| todo!()
+    move |_pod| _pod.restarts > limit
 }
 
 // 3. The names of all pods. Use `.iter()`, `.map(...)`, `.collect()`.
 fn names(pods: &[Pod]) -> Vec<String> {
-    todo!()
+    let pod_names: Vec<String> = pods.iter().map(|p| p.name.clone().to_string()).collect();
+    pod_names
 }
 
 // 4. The pods that are running AND in the given namespace.
 //    The result holds references into `pods`, so it carries `'a`.
 fn running_in<'a>(pods: &'a [Pod], namespace: &str) -> Vec<&'a Pod> {
-    todo!()
+    let running_pods: Vec<&Pod> = pods
+        .iter()
+        .filter(|p| p.namespace == namespace && p.running)
+        .collect();
+    running_pods
 }
 
 // 5a. Add up all restarts. Use `.map(...)` and `.sum()`.
 fn total_restarts(pods: &[Pod]) -> u32 {
-    todo!()
+    let total: u32 = pods.iter().map(|p| p.restarts).sum();
+    total
 }
 
 // 5b. True if every pod is running. An empty list counts as healthy.
 fn all_running(pods: &[Pod]) -> bool {
-    todo!()
+    pods.iter().all(|p| p.running)
 }
 
 // 6. Find the pod with this name.
 fn find_pod<'a>(pods: &'a [Pod], name: &str) -> Option<&'a Pod> {
-    todo!()
+    pods.iter().find(|p| p.name == name)
 }
 
 // 7. The pod with the most restarts, or None if the list is empty.
 //    Hint: `.max_by_key(...)`.
 fn noisiest(pods: &[Pod]) -> Option<&Pod> {
-    todo!()
+    pods.iter().max_by_key(|p| p.restarts)
 }
 
 // 8. A restart report: only pods with at least one restart, ordered from
@@ -163,7 +169,13 @@ fn noisiest(pods: &[Pod]) -> Option<&Pod> {
 //      `.sort_by_key(|p| std::cmp::Reverse(p.restarts))`  or
 //      `.sort_by(|a, b| b.restarts.cmp(&a.restarts))`.
 fn restart_report(pods: &[Pod]) -> Vec<String> {
-    todo!()
+    let mut restarts_pods: Vec<&Pod> = pods.iter().filter(|p| p.restarts > 0).collect();
+    restarts_pods.sort_by_key(|p| std::cmp::Reverse(p.restarts));
+    let restarts_strings: Vec<String> = restarts_pods
+        .iter()
+        .map(|p| format!("{}: {}", p.name, p.restarts))
+        .collect();
+    restarts_strings
 }
 
 #[cfg(test)]
@@ -194,17 +206,23 @@ mod tests {
         assert_eq!(count_where(&[1, 5, 8, 12], |n| n > 4), 3);
         assert_eq!(count_where(&[1, 5, 8, 12], at_least(8)), 2);
 
-        let (lengths, long_upper, total, has_empty) =
-            iterator_basics(&["pod", "service", "node"]);
+        let (lengths, long_upper, total, has_empty) = iterator_basics(&["pod", "service", "node"]);
         assert_eq!(lengths, vec![3, 7, 4]);
         assert_eq!(long_upper, vec!["SERVICE", "NODE"]);
         assert_eq!(total, 14);
         assert!(!has_empty);
 
-        let words = vec![String::from("a"), String::from("kube"), String::from("rust")];
+        let words = vec![
+            String::from("a"),
+            String::from("kube"),
+            String::from("rust"),
+        ];
         assert_eq!(find_long(&words, 4), find_long_loop(&words, 4));
         assert_eq!(find_long(&words, 9), None);
-        assert_eq!(sorted_by_length(&["kube", "a", "rs"]), vec!["a", "rs", "kube"]);
+        assert_eq!(
+            sorted_by_length(&["kube", "a", "rs"]),
+            vec!["a", "rs", "kube"]
+        );
     }
 
     #[test]

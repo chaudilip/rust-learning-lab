@@ -1,5 +1,7 @@
 mod borrow_rules;
 mod collections;
+mod combinators;
+mod concurrency;
 mod enums;
 mod generics;
 mod iterators;
@@ -7,6 +9,8 @@ mod lifetimes;
 mod methods;
 mod results;
 mod structs;
+mod threads;
+mod trait_objects;
 mod traits;
 mod warmup;
 

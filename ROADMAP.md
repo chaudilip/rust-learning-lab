@@ -2,7 +2,7 @@
 
 Goal: get from Rust basics to writing Kubernetes tools and controllers with kube-rs and Tokio.
 
-Last updated: 2026-12-18
+Last updated: 2026-12-20
 
 ## How we work
 
@@ -31,13 +31,22 @@ Commands name the package: `cargo test -p basics warmup`, `cargo run -p basics`.
 
 ## Current position
 
-**Next step: closures and iterators in `01-basics/src/iterators.rs`** (`cargo test -p basics iterators`).
+**Next step: concurrency patterns in `01-basics/src/concurrency.rs`** (`cargo test -p basics concurrency`).
 
 After that: the stage 1 mini-project (a small CLI tool, still to be chosen), then stage 2.
 
-Enums, `match`, and `Option` finished 2026-12-09. `Result` and `?` finished 2026-12-10. Collections finished 2026-12-14. Traits and generics finished 2026-12-17. Lifetimes finished 2026-12-18.
+Enums, `match`, and `Option` finished 2026-12-09. `Result` and `?` finished 2026-12-10. Collections finished 2026-12-14. Traits and generics finished 2026-12-17. Lifetimes finished 2026-12-18. Closures and iterators finished 2026-12-20. Trait objects and errors finished 2026-12-20. Combinators and patterns finished 2026-12-20. Threads finished 2026-12-20 (with AI help, see the help log).
 
 Warm-up finished 2026-12-09: ownership and borrowing are solid, no extra review needed.
+
+## Help log
+
+Lessons where the learner needed AI help to understand the concept or to write the answers.
+Redo these from scratch (delete the answers, keep the tests) before relying on them.
+
+| Date | Lesson | Help needed with | Redo before |
+|---|---|---|---|
+| 2026-12-20 | Threads (`threads.rs`) | understanding the concepts (`spawn`/`join`, `move`, scoped threads) and writing the answers. Same day: answered all 4 concept questions correctly (`move`, lazy iterators, cloning for a thread, `Rc` vs `Arc`), so the concepts are understood; the code still needs a solo redo | Stage 3 (async and Tokio) |
 
 ## Stage 1: Core Rust (`01-basics/`)
 
@@ -51,7 +60,11 @@ Warm-up finished 2026-12-09: ownership and borrowing are solid, no extra review 
 - [x] Traits (`traits.rs`)
 - [x] Generics (`generics.rs`)
 - [x] Lifetimes (`lifetimes.rs`)
-- [ ] Closures and iterators (`iterators.rs`), exercise set, in progress
+- [x] Closures and iterators (`iterators.rs`)
+- [x] Trait objects (`dyn`, `Box`), `From`/`Into`, the `Error` trait (`trait_objects.rs`)
+- [x] Combinators (`map_err`, `and_then`, `ok_or_else`) and patterns (`let`-`else`, `while let`, match guards, `matches!`) (`combinators.rs`)
+- [x] Threads (`threads.rs`): `thread::spawn`, `move` closures, `join`, scoped threads, `Send` and `Sync`, done with AI help
+- [ ] Concurrency patterns (`concurrency.rs`): `Arc`, `Mutex`, `RwLock`, atomics, `mpsc` channels, worker pools, avoiding deadlocks, exercise set ready
 - [ ] Mini-project: small CLI tool (to be chosen)
 
 ## Stage 2: Ecosystem (`02-ecosystem/`)
@@ -63,11 +76,12 @@ Warm-up finished 2026-12-09: ownership and borrowing are solid, no extra review 
 
 ## Stage 3: Async and Tokio (`03-async-tokio/`)
 
+- [ ] Threads vs async: when each one fits
 - [ ] `async`/`await` and futures
 - [ ] `tokio::spawn` and tasks
 - [ ] `select!`, timeouts
-- [ ] Channels (`mpsc`, `oneshot`)
-- [ ] Shared state: `Arc<Mutex<T>>`
+- [ ] Channels (`mpsc`, `oneshot`): the async versions of the std channels from stage 1
+- [ ] Shared state: `Arc<Mutex<T>>` in async code, `std::sync::Mutex` vs `tokio::sync::Mutex`
 - [ ] Streams
 - [ ] Mini-project: concurrent fetcher
 
