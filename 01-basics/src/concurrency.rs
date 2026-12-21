@@ -208,13 +208,15 @@ fn squares_with_pool(jobs: Vec<u64>, workers: usize) -> Vec<u64> {
     for _ in 0..workers {
         let job_rx = Arc::clone(&job_rx);
         let result_tx = result_tx.clone();
-        handles.push(thread::spawn(move || loop {
-            // Take the lock ONLY to receive. The guard is a temporary, so it
-            // is dropped at the end of this statement, before the job runs.
-            let next = job_rx.lock().unwrap().recv();
-            // Err means "channel closed and empty": no more jobs, stop.
-            let Ok(n) = next else { break };
-            result_tx.send(n * n).unwrap();
+        handles.push(thread::spawn(move || {
+            loop {
+                // Take the lock ONLY to receive. The guard is a temporary, so it
+                // is dropped at the end of this statement, before the job runs.
+                let next = job_rx.lock().unwrap().recv();
+                // Err means "channel closed and empty": no more jobs, stop.
+                let Ok(n) = next else { break };
+                result_tx.send(n * n).unwrap();
+            }
         }));
     }
     drop(result_tx); // only the workers' Senders remain
@@ -281,7 +283,24 @@ fn slow_check(pod: &Pod) -> bool {
 //      (number of healthy pods, number of unhealthy pods, total restarts)
 //    Healthy means fewer than 5 restarts.
 fn stats(pods: Vec<Pod>) -> (usize, usize, u32) {
-    todo!()
+    let pods = Arc::new(pods);
+
+    // thread1 Count unhealthy pods
+    let p = Arc::clone(&pods);
+    let healthy = thread::spawn(move || p.iter().filter(|pod| pod.restarts < 5).count());
+
+    //thread2 Count unhealthy pods
+    let p = Arc::clone(&pods);
+    let unhealthy = thread::spawn(move || p.iter().filter(|pod| pod.restarts > 5).count());
+
+    //thread3 total restarts
+    let p = Arc::clone(&pods);
+    let restarts = thread::spawn(move || p.iter().map(|pod| pod.restarts).sum::<u32>());
+    (
+        healthy.join().unwrap(),
+        unhealthy.join().unwrap(),
+        restarts.join().unwrap(),
+    )
 }
 
 // 2. Start one `thread::spawn` thread per pod. Each pushes
@@ -291,7 +310,12 @@ fn stats(pods: Vec<Pod>) -> (usize, usize, u32) {
 //    (Or try `Arc::into_inner(log)`: it gives back the Mutex once you hold
 //    the LAST Arc.)
 fn checked_log(pods: Vec<Pod>) -> Vec<String> {
-    todo!()
+    let result:Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
+    pods.map(|_| {
+        thread::spawn(move || {
+            let mut p = 
+        })
+    })
 }
 
 // 3. Count pods per namespace with one SCOPED thread per pod, all adding
