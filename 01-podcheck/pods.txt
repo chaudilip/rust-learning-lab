@@ -1,0 +1,8 @@
+# demo cluster: one pod per line
+# name    namespace    restarts  phase
+web-1   shop         0   Running
+web-2   shop         7   Running
+
+db-1    data         2   Pending
+cache   data         9   Failed
+dns     kube-system  1   Running

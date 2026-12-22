@@ -1,0 +1,21 @@
+use std::env;
+use std::fs;
+use std::process;
+
+fn main() {
+    if let Err(message) = run() {
+        eprintln!("{message}");
+        process::exit(2);
+    }
+}
+
+fn run() -> Result<(), String> {
+    let args: Vec<String> = env::args().collect();
+    let path = args
+        .get(1)
+        .ok_or("usage: podcheck <file> [--namespace NS] [--max-restarts N] [--workers N]")?;
+    let content =
+        fs::read_to_string(path).map_err(|e| format!("error: cannot read '{}': {}", path, e))?;
+    println!("File content:\n{}", content);
+    Ok(())
+}
