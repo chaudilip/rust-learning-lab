@@ -2,7 +2,7 @@
 
 Goal: get from Rust basics to writing Kubernetes tools and controllers with kube-rs and Tokio.
 
-Last updated: 2026-12-20
+Last updated: 2026-12-22
 
 ## How we work
 
@@ -31,11 +31,9 @@ Commands name the package: `cargo test -p basics warmup`, `cargo run -p basics`.
 
 ## Current position
 
-**Next step: concurrency patterns in `01-basics/src/concurrency.rs`** (`cargo test -p basics concurrency`).
+**Next step: choose and build the stage 1 mini-project** (a small CLI tool), then stage 2.
 
-After that: the stage 1 mini-project (a small CLI tool, still to be chosen), then stage 2.
-
-Enums, `match`, and `Option` finished 2026-12-09. `Result` and `?` finished 2026-12-10. Collections finished 2026-12-14. Traits and generics finished 2026-12-17. Lifetimes finished 2026-12-18. Closures and iterators finished 2026-12-20. Trait objects and errors finished 2026-12-20. Combinators and patterns finished 2026-12-20. Threads finished 2026-12-20 (with AI help, see the help log).
+Enums, `match`, and `Option` finished 2026-12-09. `Result` and `?` finished 2026-12-10. Collections finished 2026-12-14. Traits and generics finished 2026-12-17. Lifetimes finished 2026-12-18. Closures and iterators finished 2026-12-20. Trait objects and errors finished 2026-12-20. Combinators and patterns finished 2026-12-20. Threads finished 2026-12-20 (with AI help, see the help log). Concurrency patterns finished 2026-12-22 (with AI help, see the help log).
 
 Warm-up finished 2026-12-09: ownership and borrowing are solid, no extra review needed.
 
@@ -47,6 +45,7 @@ Redo these from scratch (delete the answers, keep the tests) before relying on t
 | Date | Lesson | Help needed with | Redo before |
 |---|---|---|---|
 | 2026-12-20 | Threads (`threads.rs`) | understanding the concepts (`spawn`/`join`, `move`, scoped threads) and writing the answers. Same day: answered all 4 concept questions correctly (`move`, lazy iterators, cloning for a thread, `Rc` vs `Arc`), so the concepts are understood; the code still needs a solo redo | Stage 3 (async and Tokio) |
+| 2026-12-22 | Concurrency patterns (`concurrency.rs`) | understanding the concepts, and writing the code for a few exercises. Reviewed: fixed a boundary bug in `stats` (`> 5` instead of `>= 5`). Explained correctly why `let next = rx.lock().unwrap().recv();` drops the `MutexGuard` at the end of the statement while `while let` holds it for the loop body. The code still needs a solo redo | Stage 3 (async and Tokio) |
 
 ## Stage 1: Core Rust (`01-basics/`)
 
@@ -64,7 +63,7 @@ Redo these from scratch (delete the answers, keep the tests) before relying on t
 - [x] Trait objects (`dyn`, `Box`), `From`/`Into`, the `Error` trait (`trait_objects.rs`)
 - [x] Combinators (`map_err`, `and_then`, `ok_or_else`) and patterns (`let`-`else`, `while let`, match guards, `matches!`) (`combinators.rs`)
 - [x] Threads (`threads.rs`): `thread::spawn`, `move` closures, `join`, scoped threads, `Send` and `Sync`, done with AI help
-- [ ] Concurrency patterns (`concurrency.rs`): `Arc`, `Mutex`, `RwLock`, atomics, `mpsc` channels, worker pools, avoiding deadlocks, exercise set ready
+- [x] Concurrency patterns (`concurrency.rs`): `Arc`, `Mutex`, `RwLock`, atomics, `mpsc` channels, worker pools, avoiding deadlocks, done with AI help
 - [ ] Mini-project: small CLI tool (to be chosen)
 
 ## Stage 2: Ecosystem (`02-ecosystem/`)

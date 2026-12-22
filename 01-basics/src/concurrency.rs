@@ -285,13 +285,13 @@ fn slow_check(pod: &Pod) -> bool {
 fn stats(pods: Vec<Pod>) -> (usize, usize, u32) {
     let pods = Arc::new(pods);
 
-    // thread1 Count unhealthy pods
+    // thread1 Count healthy pods
     let p = Arc::clone(&pods);
     let healthy = thread::spawn(move || p.iter().filter(|pod| pod.restarts < 5).count());
 
     //thread2 Count unhealthy pods
     let p = Arc::clone(&pods);
-    let unhealthy = thread::spawn(move || p.iter().filter(|pod| pod.restarts > 5).count());
+    let unhealthy = thread::spawn(move || p.iter().filter(|pod| pod.restarts >= 5).count());
 
     //thread3 total restarts
     let p = Arc::clone(&pods);
@@ -310,26 +310,61 @@ fn stats(pods: Vec<Pod>) -> (usize, usize, u32) {
 //    (Or try `Arc::into_inner(log)`: it gives back the Mutex once you hold
 //    the LAST Arc.)
 fn checked_log(pods: Vec<Pod>) -> Vec<String> {
-    let result:Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
-    pods.map(|_| {
-        thread::spawn(move || {
-            let mut p = 
+    let log: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
+    let handles: Vec<_> = pods
+        .into_iter()
+        .map(|pod| {
+            let log = Arc::clone(&log);
+            thread::spawn(move || {
+                log.lock().unwrap().push(format!("checked {}", pod.name));
+            })
         })
-    })
+        .collect();
+    for h in handles {
+        h.join().unwrap();
+    }
+    let mut log: Vec<String> = log.lock().unwrap().clone();
+    log.sort();
+    log
 }
 
 // 3. Count pods per namespace with one SCOPED thread per pod, all adding
 //    to one Mutex<HashMap<String, usize>>. No Arc needed: look at
 //    `long_words_upper`.
 fn per_namespace(pods: &[Pod]) -> HashMap<String, usize> {
-    todo!()
+    let namespace_name: Mutex<HashMap<String, usize>> = Mutex::new(HashMap::new());
+    thread::scope(|s| {
+        for pod in pods {
+            let namespace_name = &namespace_name;
+            s.spawn(move || {
+                *namespace_name
+                    .lock()
+                    .unwrap()
+                    .entry(pod.namespace.clone())
+                    .or_insert(0) += 1;
+            });
+        }
+    });
+    namespace_name.into_inner().unwrap()
 }
 
 // 4. Add up all restarts with an AtomicU32, using `workers` scoped threads,
 //    each working on one chunk. Chunk size: as in the threads lesson,
 //    `pods.len().div_ceil(workers).max(1)`. `workers` is at least 1.
 fn total_restarts_atomic(pods: &[Pod], workers: usize) -> u32 {
-    todo!()
+    let counts = AtomicU32::new(0);
+    let size: usize = pods.len().div_ceil(workers).max(1);
+    thread::scope(|s| {
+        for chunk in pods.chunks(size) {
+            let counts = &counts;
+            s.spawn(move || {
+                for n in chunk {
+                    counts.fetch_add(n.restarts, Ordering::Relaxed);
+                }
+            });
+        }
+    });
+    counts.load(Ordering::Relaxed)
 }
 
 // 5. A cache that many threads can read and update at the same time.
@@ -342,19 +377,26 @@ struct RestartCache {
 impl RestartCache {
     // An empty cache.
     fn new() -> RestartCache {
-        todo!()
+        RestartCache {
+            counts: RwLock::new(HashMap::new()),
+        }
     }
 
     // The restart count for this pod, or None if it was never recorded.
     // Use a READ lock.
     fn get(&self, name: &str) -> Option<u32> {
-        todo!()
+        self.counts.read().unwrap().get(name).cloned()
     }
 
     // Add 1 to this pod's count (starting from 0 if it is new).
     // Use a WRITE lock, and the `entry` API from the collections lesson.
     fn record(&self, name: &str) {
-        todo!()
+        *self
+            .counts
+            .write()
+            .unwrap()
+            .entry(name.to_string())
+            .or_insert(0) += 1
     }
 }
 
@@ -363,7 +405,18 @@ impl RestartCache {
 //    Return the results sorted by name. Timed: about 200 ms.
 //    Don't forget what Part E says about dropping the Sender!
 fn check_via_channel(pods: Vec<Pod>) -> Vec<(String, bool)> {
-    todo!()
+    let (tx, rx) = mpsc::channel();
+    for pod in pods {
+        let tx = tx.clone(); // one sender per thread
+        thread::spawn(move || {
+            let ok = slow_check(&pod);
+            tx.send((pod.name, ok))
+        });
+    }
+    drop(tx);
+    let mut got: Vec<(String, bool)> = rx.into_iter().collect();
+    got.sort();
+    got
 }
 
 // 7. A worker pool: exactly `workers` threads take pods from a job channel
@@ -375,7 +428,36 @@ fn check_via_channel(pods: Vec<Pod>) -> Vec<(String, bool)> {
 //    Hint: a worker can send `Some(name)` or `None`, or only send for the
 //    unhealthy pods.
 fn unhealthy_with_pool(pods: Vec<Pod>, workers: usize) -> Vec<String> {
-    todo!()
+    let (job_tx, job_rx) = mpsc::channel::<Pod>();
+    let (result_tx, result_rx) = mpsc::channel::<String>();
+    let job_rx = Arc::new(Mutex::new(job_rx));
+
+    let mut handles = Vec::new();
+    for _ in 0..workers {
+        let job_rx = Arc::clone(&job_rx);
+        let result_tx = result_tx.clone();
+        handles.push(thread::spawn(move || {
+            loop {
+                let next = job_rx.lock().unwrap().recv();
+                let Ok(pod) = next else { break };
+                if !slow_check(&pod) {
+                    result_tx.send(pod.name).unwrap();
+                }
+            }
+        }));
+    }
+    drop(result_tx);
+
+    for pod in pods {
+        job_tx.send(pod).unwrap();
+    }
+    drop(job_tx);
+    for h in handles {
+        h.join().unwrap();
+    }
+    let mut unhealthy: Vec<String> = result_rx.into_iter().collect();
+    unhealthy.sort();
+    unhealthy
 }
 
 #[cfg(test)]
@@ -429,6 +511,7 @@ mod tests {
     #[test]
     fn t1_stats() {
         assert_eq!(stats(sample()), (3, 2, 19));
+        assert_eq!(stats(vec![pod("flaky", "shop", 5)]), (0, 1, 5));
         assert_eq!(stats(vec![]), (0, 0, 0));
     }
 
