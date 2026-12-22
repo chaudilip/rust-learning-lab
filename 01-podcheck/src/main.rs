@@ -1,6 +1,7 @@
 use std::env;
 use std::fs;
 use std::process;
+mod pod;
 
 fn main() {
     if let Err(message) = run() {
@@ -16,6 +17,9 @@ fn run() -> Result<(), String> {
         .ok_or("usage: podcheck <file> [--namespace NS] [--max-restarts N] [--workers N]")?;
     let content =
         fs::read_to_string(path).map_err(|e| format!("error: cannot read '{}': {}", path, e))?;
-    println!("File content:\n{}", content);
+    let pods = pod::parse_pods(&content)?;
+    for pod in pods {
+        println!("{:?}", pod);
+    }
     Ok(())
 }

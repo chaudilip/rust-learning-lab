@@ -22,7 +22,8 @@ The root is a Cargo workspace. Each stage is its own folder and package, added t
 
 | Folder | Package | Status |
 |---|---|---|
-| `01-basics/` | `basics` | in progress |
+| `01-basics/` | `basics` | lessons done |
+| `01-podcheck/` | `podcheck` | stage 1 mini-project, in progress |
 | `02-ecosystem/` | not created yet | |
 | `03-async-tokio/` | not created yet | |
 | `04-kube/` | not created yet | |
@@ -31,7 +32,7 @@ Commands name the package: `cargo test -p basics warmup`, `cargo run -p basics`.
 
 ## Current position
 
-**Next step: choose and build the stage 1 mini-project** (a small CLI tool), then stage 2.
+**Next step: podcheck step 3 tests, then step 4 (checks as `Box<dyn Check>`)** in `01-podcheck/` (`cargo test -p podcheck`, `cargo run -p podcheck -- 01-podcheck/pods.txt`). See the podcheck section under stage 1.
 
 Enums, `match`, and `Option` finished 2026-12-09. `Result` and `?` finished 2026-12-10. Collections finished 2026-12-14. Traits and generics finished 2026-12-17. Lifetimes finished 2026-12-18. Closures and iterators finished 2026-12-20. Trait objects and errors finished 2026-12-20. Combinators and patterns finished 2026-12-20. Threads finished 2026-12-20 (with AI help, see the help log). Concurrency patterns finished 2026-12-22 (with AI help, see the help log).
 
@@ -45,6 +46,7 @@ Redo these from scratch (delete the answers, keep the tests) before relying on t
 | Date | Lesson | Help needed with | Redo before |
 |---|---|---|---|
 | 2026-12-20 | Threads (`threads.rs`) | understanding the concepts (`spawn`/`join`, `move`, scoped threads) and writing the answers. Same day: answered all 4 concept questions correctly (`move`, lazy iterators, cloning for a thread, `Rc` vs `Arc`), so the concepts are understood; the code still needs a solo redo | Stage 3 (async and Tokio) |
+| 2026-12-22 | podcheck steps 2 and 3 | guided step by step: given the `main`/`run` shape and a skeleton for `parse_pods` with blanks to fill in; the learner wrote the code and fixed the review findings (hardcoded `line 4`, blank lines not skipped because of `starts_with(' ')` after `trim`, `i32` restarts, `< 4` field check). Reads the file, parses pods with line-numbered errors, moved into a `pod` module | not needed: the later podcheck steps build on it |
 | 2026-12-22 | Concurrency patterns (`concurrency.rs`) | understanding the concepts, and writing the code for a few exercises. Reviewed: fixed a boundary bug in `stats` (`> 5` instead of `>= 5`). Explained correctly why `let next = rx.lock().unwrap().recv();` drops the `MutexGuard` at the end of the statement while `while let` holds it for the loop body. The code still needs a solo redo | Stage 3 (async and Tokio) |
 
 ## Stage 1: Core Rust (`01-basics/`)
@@ -64,7 +66,28 @@ Redo these from scratch (delete the answers, keep the tests) before relying on t
 - [x] Combinators (`map_err`, `and_then`, `ok_or_else`) and patterns (`let`-`else`, `while let`, match guards, `matches!`) (`combinators.rs`)
 - [x] Threads (`threads.rs`): `thread::spawn`, `move` closures, `join`, scoped threads, `Send` and `Sync`, done with AI help
 - [x] Concurrency patterns (`concurrency.rs`): `Arc`, `Mutex`, `RwLock`, atomics, `mpsc` channels, worker pools, avoiding deadlocks, done with AI help
-- [ ] Mini-project: small CLI tool (to be chosen)
+- [ ] Mini-project: `podcheck` (`01-podcheck/`), a pod health checker CLI
+
+### podcheck
+
+Reads pods from a text file (`name namespace restarts phase` per line, `#` comments and blank lines
+ignored), checks them, and prints a report. Only the standard library.
+
+    podcheck <file> [--namespace NS] [--max-restarts N] [--workers N]
+
+Defaults: all namespaces, max restarts 3, 4 workers. Checks: `running` (phase is `Running` or
+`Succeeded`) and `restarts<=N`. Errors name the line (`error: line 3: restarts is not a number: 'x'`).
+Exit codes: 0 all healthy, 1 some unhealthy, 2 bad arguments or bad file.
+
+- [x] Step 1: package set up (2026-12-22)
+- [x] Step 2: read the path from the arguments, read the file, usage and read errors with exit code 2 (2026-12-22)
+- [ ] Step 3: parse lines into `Pod`s with line-numbered errors, in a `pod` module. Parsing works; 7 more tests to write
+- [ ] Step 4: checks as `Box<dyn Check>`
+- [ ] Step 5: report and exit codes
+- [ ] Step 6: flags (`--namespace`, `--max-restarts`, `--workers`)
+- [ ] Step 7: run the checks in parallel
+
+In stage 2 the text format becomes YAML read with `serde`; in stage 4 the pods come from a real cluster.
 
 ## Stage 2: Ecosystem (`02-ecosystem/`)
 
