@@ -84,4 +84,83 @@ mod tests {
             Err(String::from("unknown phase 'Runing'"))
         );
     }
+
+    #[test]
+    fn rejects_too_few_fields() {
+        assert_eq!(
+            parse_line("web-1 shop 3"),
+            Err(String::from(
+                "expected 4 fields (name namespace restarts phase), found 3"
+            ))
+        );
+    }
+
+    #[test]
+    fn rejects_too_many_fields() {
+        assert_eq!(
+            parse_line("web-1 shop 3 Running unknown"),
+            Err(String::from(
+                "expected 4 fields (name namespace restarts phase), found 5"
+            ))
+        );
+    }
+
+    #[test]
+    fn rejects_non_numeric_restarts() {
+        assert_eq!(
+            parse_line("web-1 show x Running"),
+            Err(String::from("restarts is not a number: 'x'"))
+        );
+    }
+
+    #[test]
+    fn rejects_negative_restarts() {
+        assert_eq!(
+            parse_line("web-1 show -1 Running"),
+            Err(String::from("restarts is not a number: '-1'"))
+        );
+    }
+
+    #[test]
+    fn skips_comments_and_blank_files() {
+        let content = "
+        # comment
+
+
+        web-1 shop 3 Running
+        # another comment
+        api-1 backend 0 Pending
+    ";
+        let pods = parse_pods(content).unwrap();
+        assert_eq!(pods.len(), 2);
+    }
+
+    #[test]
+    fn error_names_the_right_line() {
+        let content = "\
+        # comment
+        web-1 shop 3 Running
+        bad-pod shop x Running";
+
+        let result = parse_pods(content);
+
+        assert!(
+            result.unwrap_err().starts_with("error: line 3: "),
+            "Expected error on line 3"
+        );
+    }
+
+    #[test]
+    fn parses_all_four_phases() {
+        let cases = [
+            ("Pending", Phase::Pending),
+            ("Running", Phase::Running),
+            ("Succeeded", Phase::Succeeded),
+            ("Failed", Phase::Failed),
+        ];
+
+        for (input, expected) in cases {
+            assert_eq!(parse_phase(input), Ok(expected))
+        }
+    }
 }
