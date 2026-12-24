@@ -32,7 +32,7 @@ Commands name the package: `cargo test -p basics warmup`, `cargo run -p basics`.
 
 ## Current position
 
-**Next step: podcheck step 4 (checks as `Box<dyn Check>` in a `check` module)** in `01-podcheck/` (`cargo test -p podcheck`, `cargo run -p podcheck -- 01-podcheck/pods.txt`). See the podcheck section under stage 1.
+**Next step: podcheck step 5 (report and exit codes)** in `01-podcheck/` (`cargo test -p podcheck`, `cargo run -p podcheck -- 01-podcheck/pods.txt`). See the podcheck section under stage 1.
 
 Enums, `match`, and `Option` finished 2026-12-09. `Result` and `?` finished 2026-12-10. Collections finished 2026-12-14. Traits and generics finished 2026-12-17. Lifetimes finished 2026-12-18. Closures and iterators finished 2026-12-20. Trait objects and errors finished 2026-12-20. Combinators and patterns finished 2026-12-20. Threads finished 2026-12-20 (with AI help, see the help log). Concurrency patterns finished 2026-12-22 (with AI help, see the help log).
 
@@ -82,7 +82,7 @@ Exit codes: 0 all healthy, 1 some unhealthy, 2 bad arguments or bad file.
 - [x] Step 1: package set up (2026-12-22)
 - [x] Step 2: read the path from the arguments, read the file, usage and read errors with exit code 2 (2026-12-22)
 - [x] Step 3: parse lines into `Pod`s with line-numbered errors, in a `pod` module, 9 tests (2026-12-23)
-- [ ] Step 4: checks as `Box<dyn Check>`
+- [x] Step 4: checks as `Box<dyn Check>` in a `check` module (`IsRunning`, `MaxRestarts`, `failed_checks`), 10 tests (2026-12-24)
 - [ ] Step 5: report and exit codes
 - [ ] Step 6: flags (`--namespace`, `--max-restarts`, `--workers`)
 - [ ] Step 7: run the checks in parallel

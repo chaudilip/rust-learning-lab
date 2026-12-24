@@ -8,10 +8,10 @@ pub enum Phase {
 
 #[derive(Debug, PartialEq)]
 pub struct Pod {
-    name: String,
-    namespace: String,
-    restarts: u32,
-    phase: Phase,
+    pub name: String,
+    pub namespace: String,
+    pub restarts: u32,
+    pub phase: Phase,
 }
 
 fn parse_phase(phase_str: &str) -> Result<Phase, String> {
@@ -122,7 +122,7 @@ mod tests {
     }
 
     #[test]
-    fn skips_comments_and_blank_files() {
+    fn skips_comments_and_blank_lines() {
         let content = "
         # comment
 
@@ -133,6 +133,16 @@ mod tests {
     ";
         let pods = parse_pods(content).unwrap();
         assert_eq!(pods.len(), 2);
+    }
+
+    #[test]
+    fn handles_windows_line_endings() {
+        assert_eq!(
+            parse_pods("web-1 shop 0 Running\r\ndns kube-system 1 Running\r\n")
+                .unwrap()
+                .len(),
+            2
+        );
     }
 
     #[test]
