@@ -2,6 +2,7 @@ use std::env;
 use std::fs;
 use std::process;
 mod check;
+mod config;
 mod pod;
 
 fn main() {
