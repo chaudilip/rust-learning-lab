@@ -16,16 +16,27 @@ fn main() {
     }
 }
 
+fn in_namespace(pod: &pod::Pod, namespace: &Option<String>) -> bool {
+    match namespace {
+        None => true,
+        Some(ns) => pod.namespace == *ns,
+    }
+}
+
 fn run() -> Result<bool, String> {
     let args: Vec<String> = env::args().collect();
-    let path = args
-        .get(1)
-        .ok_or("usage: podcheck <file> [--namespace NS] [--max-restarts N] [--workers N]")?;
-    let content =
-        fs::read_to_string(path).map_err(|e| format!("error: cannot read '{}': {}", path, e))?;
+    let config = config::parse_args(&args)?;
+    let content = fs::read_to_string(&config.path)
+        .map_err(|e| format!("error: cannot read '{}': {}", config.path, e))?;
     let pods = pod::parse_pods(&content)?;
-    let checks: Vec<Box<dyn check::Check>> =
-        vec![Box::new(check::IsRunning), Box::new(check::MaxRestarts(3))];
+    let pods: Vec<pod::Pod> = pods
+        .into_iter()
+        .filter(|pod| in_namespace(pod, &config.namespace))
+        .collect();
+    let checks: Vec<Box<dyn check::Check>> = vec![
+        Box::new(check::IsRunning),
+        Box::new(check::MaxRestarts(config.max_restarts)),
+    ];
     let mut failed_pods_count: usize = 0;
     for pod in &pods {
         let failed = check::failed_checks(&checks, pod);
@@ -89,5 +100,20 @@ mod tests {
             ans,
             Some(String::from("web-2 (shop): FAILED running, restarts<=3"))
         )
+    }
+
+    #[test]
+    fn no_namespace() {
+        assert!(in_namespace(&web2(), &None))
+    }
+
+    #[test]
+    fn namespace_in_file() {
+        assert!(in_namespace(&web2(), &Some("shop".to_string())))
+    }
+
+    #[test]
+    fn namespace_not_in_file() {
+        assert!(!in_namespace(&web2(), &Some("data".to_string())))
     }
 }
